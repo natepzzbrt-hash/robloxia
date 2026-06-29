@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Roblox Bot + Creator</title>
+  <style>
+    body { background: #111; color: #0f0; font-family: Arial; padding: 20px; }
+    .panel { background: #1a1a1a; padding: 20px; margin: 15px 0; border: 1px solid #0f0; border-radius: 8px; }
+    input, button { padding: 12px; margin: 8px; background: #222; color: #0f0; border: 1px solid #0f0; border-radius: 4px; }
+    button { background: #0f0; color: #000; font-weight: bold; cursor: pointer; }
+    .log { background: #000; height: 400px; overflow-y: scroll; padding: 15px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <h1>🔥 Roblox Bot + Account Creator</h1>
+
+  <div class="panel">
+    <h2>Create Account</h2>
+    Username: <input id="username" placeholder="Username"><br>
+    Password: <input id="password" placeholder="Password" type="password"><br>
+    <button onclick="createAccount()">Create Account</button>
+  </div>
+
+  <div class="panel">
+    <h2>Add Bot</h2>
+    <input id="cookie" placeholder="Paste .ROBLOX cookie" style="width:80%">
+    <button onclick="addBot()">Add Bot</button>
+  </div>
+
+  <div class="panel">
+    <h2>Actions</h2>
+    <input id="placeId" placeholder="Place ID">
+    <button onclick="joinGame()">Join Game</button><br>
+    <input id="targetId" placeholder="User ID">
+    <button onclick="friendUser()">Friend</button>
+    <button onclick="followUser()">Follow</button>
+  </div>
+
+  <div class="panel">
+    <h2>Log</h2>
+    <div id="log" class="log"></div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    function log(msg) {
+      document.getElementById('log').innerHTML += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+      document.getElementById('log').scrollTop = 99999;
+    }
+
+    async function createAccount() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch(API + '/create-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      log(data.success ? `✅ Account created: ${username}` : '❌ Failed');
+    }
+
+    async function addBot() {
+      const cookie = document.getElementById('cookie').value.trim();
+      const res = await fetch(API + '/add-bot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cookie })
+      });
+      const data = await res.json();
+      log(data.success ? `✅ Bot added: ${data.name}` : `❌ ${data.error}`);
+    }
+
+    async function joinGame() {
+      const placeId = document.getElementById('placeId').value;
+      log(`Bots joining place ${placeId}`);
+    }
+
+    async function friendUser() {
+      const id = document.getElementById('targetId').value;
+      log(`Sending friend requests to ${id}`);
+    }
+
+    async function followUser() {
+      const id = document.getElementById('targetId').value;
+      log(`Bots following ${id}`);
+    }
+
+    log("Ready. Run 'node server.js' in terminal first.");
+  </script>
+</body>
+</html>
